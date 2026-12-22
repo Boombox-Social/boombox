@@ -21,7 +21,6 @@ const USERS = [
   {
     name: 'Super Admin',
     email: 'admin@boombox.com',
-    password: 'SuperAdmin123!',
     role: UserRole.SUPER_ADMIN,
     avatar: null,
   },
@@ -29,14 +28,12 @@ const USERS = [
   {
     name: 'Maria Santos',
     email: 'maria.santos@boombox.com',
-    password: 'Admin@Maria2024',
     role: UserRole.ADMIN,
     avatar: null,
   },
   {
     name: 'Carlos Reyes',
     email: 'carlos.reyes@boombox.com',
-    password: 'Admin@Carlos2024',
     role: UserRole.ADMIN,
     avatar: null,
   },
@@ -44,28 +41,24 @@ const USERS = [
   {
     name: 'Ana Lim',
     email: 'ana.lim@boombox.com',
-    password: 'Smm@Ana2024!',
     role: UserRole.SMM,
     avatar: null,
   },
   {
     name: 'Jake Mendoza',
     email: 'jake.mendoza@boombox.com',
-    password: 'Smm@Jake2024!',
     role: UserRole.SMM,
     avatar: null,
   },
   {
     name: 'Ria Cruz',
     email: 'ria.cruz@boombox.com',
-    password: 'Smm@Ria2024!',
     role: UserRole.SMM,
     avatar: null,
   },
   {
     name: 'Dan Torres',
     email: 'dan.torres@boombox.com',
-    password: 'Smm@Dan2024!',
     role: UserRole.SMM,
     avatar: null,
   },
@@ -364,13 +357,17 @@ const CLIENTS: ClientSeed[] = [
 // ---------------------------------------------------------------------------
 
 async function main() {
+  // One password for all seeded accounts, checked before anything is written.
+  const seedPassword = process.env.SEED_PASSWORD;
+  if (!seedPassword) throw new Error('SEED_PASSWORD environment variable is not set');
+
   console.log('🌱 Starting database seed...\n');
 
   // ── 1. Upsert users ────────────────────────────────────────────────────
   const userMap = new Map<string, number>(); // email → id
 
   for (const u of USERS) {
-    const hashedPassword = await hash(u.password);
+    const hashedPassword = await hash(seedPassword);
 
     const user = await prisma.user.upsert({
       where: { email: u.email },

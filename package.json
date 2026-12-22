@@ -10,6 +10,7 @@
     "lint": "eslint .",
     "lint:fix": "eslint --fix .",
     "type-check": "tsc --noEmit",
+    "test": "tsx --test src/app/utils/access.utils.test.ts",
     "seed": "tsx prisma/seed.ts",
     "prisma:migrate:dev": "dotenv -e .env.local -- prisma migrate dev",
     "prisma:migrate:deploy": "dotenv -e .env.local -- prisma migrate deploy",

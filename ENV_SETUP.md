@@ -78,6 +78,16 @@ The project uses PostgreSQL with Prisma ORM. Environment variables required:
 - `POSTGRES_URL` - PostgreSQL connection string
 - `DATABASE_URL` - Database connection string (used by Prisma)
 
+Sign-in needs both of these. There are no built-in fallbacks, so sign-in fails if either is missing:
+
+- `JWT_SECRET` - signs the sign-in cookie
+- `JWT_REFRESH_SECRET` - signs the refresh cookie
+
+Only for seeding:
+
+- `SEED_SECRET`, `SUPER_ADMIN_EMAIL`, `SUPER_ADMIN_PASSWORD` - used by `POST /api/auth/seed`
+- `SEED_PASSWORD` - password for all accounts created by `npm run seed`
+
 ## Security Notes
 
 - **NEVER** commit `.env.local` or `.env.production` to version control

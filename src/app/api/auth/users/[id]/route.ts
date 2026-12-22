@@ -134,6 +134,12 @@ export async function PUT(
     }
 
     // Only SUPER_ADMIN or ADMIN can edit users (but only SUPER_ADMIN can edit other SUPER_ADMINs)
+    if (!AuthUtils.hasPermission(currentUser.role, UserRole.ADMIN)) {
+      return NextResponse.json(
+        { error: 'Insufficient permissions to edit users' },
+        { status: 403 }
+      );
+    }
     const isSuperAdmin = currentUser.role === UserRole.SUPER_ADMIN;
 
     // Get the user to be edited

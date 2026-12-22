@@ -2,9 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import { prisma } from "../../../lib/prisma";
+import { requireEnv } from "../../../utils/env.utils";
 
-const JWT_SECRET = process.env.JWT_SECRET || "fallback-secret";
-const JWT_REFRESH_SECRET = process.env.JWT_REFRESH_SECRET || "fallback-refresh-secret";
 
 // Extended token expiration times
 const ACCESS_TOKEN_EXPIRY = "7d"; // 7 days instead of 15 minutes
@@ -59,13 +58,13 @@ export async function POST(request: NextRequest) {
     // Generate tokens
     const accessToken = jwt.sign(
       { userId: user.id, email: user.email, role: user.role },
-      JWT_SECRET,
+      requireEnv("JWT_SECRET"),
       { expiresIn: ACCESS_TOKEN_EXPIRY }
     );
 
     const refreshToken = jwt.sign(
       { userId: user.id, email: user.email },
-      JWT_REFRESH_SECRET,
+      requireEnv("JWT_REFRESH_SECRET"),
       { expiresIn: REFRESH_TOKEN_EXPIRY }
     );
 

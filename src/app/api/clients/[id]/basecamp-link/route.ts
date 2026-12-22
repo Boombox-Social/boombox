@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "../../../../lib/prisma";
+import { denyClientAccess } from "@/app/utils/access.utils";
 
 export async function GET(
   req: NextRequest,
@@ -11,6 +12,8 @@ export async function GET(
     if (!clientId || isNaN(clientId)) {
       return NextResponse.json({ error: "Invalid client ID" }, { status: 400 });
     }
+    const denied = await denyClientAccess(req, clientId);
+    if (denied) return denied;
 
     // Find or create ClientLinks for this client
     let clientLinks = await prisma.clientLinks.findFirst({ where: { clientId } });
@@ -44,6 +47,8 @@ export async function PUT(
     if (!clientId || isNaN(clientId)) {
       return NextResponse.json({ error: "Invalid client ID" }, { status: 400 });
     }
+    const denied = await denyClientAccess(req, clientId);
+    if (denied) return denied;
 
     const { basecampLink } = await req.json();
 

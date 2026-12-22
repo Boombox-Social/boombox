@@ -2,6 +2,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { AuthUtils } from '../../utils/auth.utils';
 import { DatabaseUtils } from '../../utils/db.utils';
+import { pickClientProfile } from '../../utils/access.utils';
 
 // GET /api/clients - Get all clients for the authenticated user
 export async function GET(request: NextRequest) {
@@ -67,11 +68,12 @@ export async function POST(request: NextRequest) {
     }
 
     // Create client with user association
+    const canAssign = AuthUtils.hasPermission(user.role, 'ADMIN');
     const clientData = {
-      ...body,
+      ...pickClientProfile(body),
+      name: body.name,
       createdById: user.id,
-      // For SMM role, assign to themselves, for ADMIN/SUPER_ADMIN assign to specified user or null
-      assignedUserId: user.role === 'SMM' ? user.id : (body.assignedUserId || null)
+      assignedUserIds: canAssign ? body.assignedUserIds : []
     };
 
     const client = await DatabaseUtils.createClient(clientData);

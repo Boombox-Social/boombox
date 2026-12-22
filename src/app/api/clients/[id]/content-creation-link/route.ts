@@ -1,6 +1,7 @@
 // api/clients/[id]/content-creation-link/route.ts
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "../../../../lib/prisma";
+import { denyClientAccess } from "@/app/utils/access.utils";
 
 export async function GET(
   req: NextRequest,
@@ -11,6 +12,8 @@ export async function GET(
     const clientId = parseInt(id, 10);
     if (!clientId || isNaN(clientId))
       return NextResponse.json({ error: "Invalid client ID" }, { status: 400 });
+    const denied = await denyClientAccess(req, clientId);
+    if (denied) return denied;
 
     let clientLinks = await prisma.clientLinks.findFirst({ where: { clientId } });
     if (!clientLinks) {
@@ -34,6 +37,8 @@ export async function PUT(
     const clientId = parseInt(id, 10);
     if (!clientId || isNaN(clientId))
       return NextResponse.json({ error: "Invalid client ID" }, { status: 400 });
+    const denied = await denyClientAccess(req, clientId);
+    if (denied) return denied;
 
     const { contentCreationLink } = await req.json();
 

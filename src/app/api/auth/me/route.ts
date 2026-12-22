@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import jwt from "jsonwebtoken";
 import { prisma } from "../../../lib/prisma";
+import { requireEnv } from "../../../utils/env.utils";
 
-const JWT_SECRET = process.env.JWT_SECRET || "fallback-secret";
 
 export async function GET(request: NextRequest) {
   try {
@@ -16,7 +16,7 @@ export async function GET(request: NextRequest) {
     }
 
     // Verify token
-    const decoded = jwt.verify(token, JWT_SECRET) as {
+    const decoded = jwt.verify(token, requireEnv("JWT_SECRET")) as {
       userId: number;
       email: string;
       role: string;
