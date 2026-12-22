@@ -1,9 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import jwt from "jsonwebtoken";
 import { prisma } from "../../../lib/prisma";
+import { requireEnv } from "../../../utils/env.utils";
 
-const JWT_SECRET = process.env.JWT_SECRET || "fallback-secret";
-const JWT_REFRESH_SECRET = process.env.JWT_REFRESH_SECRET || "fallback-refresh-secret";
 const ACCESS_TOKEN_EXPIRY = "7d";
 
 export async function POST(request: NextRequest) {
@@ -18,7 +17,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Verify refresh token
-    const decoded = jwt.verify(refreshToken, JWT_REFRESH_SECRET) as {
+    const decoded = jwt.verify(refreshToken, requireEnv("JWT_REFRESH_SECRET")) as {
       userId: number;
       email: string;
     };
@@ -49,7 +48,7 @@ export async function POST(request: NextRequest) {
     // Generate new access token
     const newAccessToken = jwt.sign(
       { userId: user.id, email: user.email, role: user.role },
-      JWT_SECRET,
+      requireEnv("JWT_SECRET"),
       { expiresIn: ACCESS_TOKEN_EXPIRY }
     );
 

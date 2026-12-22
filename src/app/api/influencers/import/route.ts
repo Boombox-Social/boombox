@@ -2,6 +2,7 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/app/lib/prisma";
+import { denyIfSignedOut } from "@/app/utils/access.utils";
 import { Tier } from "@/app/types/influencer.types";
 
 /**
@@ -10,6 +11,9 @@ import { Tier } from "@/app/types/influencer.types";
  */
 export async function POST(request: NextRequest) {
   try {
+    const denied = await denyIfSignedOut(request);
+    if (denied) return denied;
+
     const body = await request.json();
     const { data } = body;
 

@@ -2,6 +2,7 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/app/lib/prisma";
+import { denyIfSignedOut } from "@/app/utils/access.utils";
 
 /**
  * PATCH /api/influencers/[id]
@@ -12,6 +13,9 @@ export async function PATCH(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const denied = await denyIfSignedOut(request);
+    if (denied) return denied;
+
     const resolvedParams = await params;
     const id = parseInt(resolvedParams.id);
     if (isNaN(id)) {
@@ -94,6 +98,9 @@ export async function DELETE(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const denied = await denyIfSignedOut(request);
+    if (denied) return denied;
+
     const resolvedParams = await params;
     const id = parseInt(resolvedParams.id);
     if (isNaN(id)) {

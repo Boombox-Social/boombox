@@ -1,6 +1,7 @@
 // utils/db.utils.ts
 import { PrismaClient, UserRole } from '../../generated/prisma';
 import bcrypt from 'bcryptjs';
+import { requireEnv } from './env.utils';
 
 const prisma = new PrismaClient();
 
@@ -514,8 +515,8 @@ static async assignUsersToClient(clientId: number, userIds: number[]) {
 
   // Seeding
   static async seedSuperAdmin() {
-    const email = 'admin@boombox.com';
-    const plainPassword = 'SuperAdmin123!';
+    const email = requireEnv('SUPER_ADMIN_EMAIL').toLowerCase();
+    const plainPassword = requireEnv('SUPER_ADMIN_PASSWORD');
 
     try {
       // Check if super admin already exists
@@ -546,7 +547,6 @@ static async assignUsersToClient(clientId: number, userIds: number[]) {
 
       console.log('✅ Super admin created:', user.email);
       console.log('📧 Email:', email);
-      console.log('🔑 Password:', plainPassword);
       
       return user;
     } catch (error) {

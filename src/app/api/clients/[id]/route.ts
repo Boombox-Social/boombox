@@ -2,6 +2,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { AuthUtils } from '../../../utils/auth.utils';
 import { DatabaseUtils } from '../../../utils/db.utils';
+import { canAccessClient, denyClientAccess, pickClientProfile } from '../../../utils/access.utils';
 
 export async function GET(
   request: NextRequest,
@@ -37,10 +38,7 @@ export async function GET(
     }
 
     // Check permissions
-    const hasAccess = user.role === 'SUPER_ADMIN' || 
-                     user.role === 'ADMIN' || 
-                     client.assignedUserId === user.id ||
-                     client.createdById === user.id;
+    const hasAccess = canAccessClient(user, client);
 
     if (!hasAccess) {
       return NextResponse.json(
@@ -78,18 +76,12 @@ export async function PUT(
       );
     }
 
-    const user = await AuthUtils.getCurrentUser(request);
-    
-    if (!user) {
-      return NextResponse.json(
-        { success: false, error: 'Authentication required' },
-        { status: 401 }
-      );
-    }
+    const denied = await denyClientAccess(request, clientId);
+    if (denied) return denied;
 
     const body = await request.json();
     
-    const updatedClient = await DatabaseUtils.updateClient(clientId, body);
+    const updatedClient = await DatabaseUtils.updateClient(clientId, pickClientProfile(body));
     
     return NextResponse.json({
       success: true,
